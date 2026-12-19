@@ -1,34 +1,3 @@
-# Evaluation and acceptance
-
-## Scoring (100 points)
-| Criterion | Points |
-|---|---:|
-| Readable at 1–2m | 25 |
-| Distinctive execution / visual quality | 25 |
-| Information density without clutter | 20 |
-| Time to identify actionable state | 15 |
-| Comfort for long display | 10 |
-| Render load / energy proxy | 5 |
-
-Each style is scored against the same synthetic fixture states. Document assessor, measured evidence, and rationale; do not award invented numerical scores.
-
-## Automated acceptance
-- All three renderers build and typecheck; core selector tests pass.
-- 3 primary states: normal, urgent/approval, all-unavailable; plus overflow/high density.
-- Screenshot tests at 1920×1080 CSS viewport **and** the measured Chromebook CSS viewport. Do not confuse physical pixels with CSS pixels.
-- No page overflow or critical clipped text at relevant full-screen viewport.
-- Kiosk route has no required interactions and no auto-rotation hiding critical content.
-- Fixture screens visibly marked DEMO; unavailable data marked unknown.
-- Warning/critical status is not communicated by color alone.
-- No sensitive data in built artifacts, screenshots, Git history, or console.
-
-## Physical acceptance (Chromebook)
-- Verify real viewport, orientation, brightness, shelf/full-screen; confirm 1–2m legibility.
-- OLED: dim, dark UI, change/blank schedule, minimize persistent bright areas; no promise of zero burn-in.
-- Check idle CPU, browser memory, smooth updates and overnight standby/wake behavior.
-- Network disconnected: cannot accidentally show green/healthy from old data.
-- No sensitive data exposed to anyone viewing the device or public URL.
-- Human sign-off on winner; no automatic selection or production rollout.
-
-## Deliverable report
-Screenshots, bundle size, runtime measurements, issue links, CI result, problems found, weighted evaluation and recommendation.
+# Evaluation
+100 points: distance readability 25; visual beauty 25; density/overview 20; time to understand 15; long-display comfort 10; runtime/resource use 5. Same fixtures and assessor evidence; no fabricated scores.
+Mandatory gates: one-screen critical overview without interaction; no clipped critical text; status not color-only; approvals/incidents visible; unknown/stale never healthy; DEMO labels; no private data; keyboard/focus/reduced motion; OLED mitigation; mock approvals cannot execute. Build/typecheck/test, screenshots at 1920×1080 CSS and measured target CSS viewport, six primary states per style plus stale/overflow and approval cases. Record V1–V3 changes, bundle/runtime/idle measurements. Physical 1–2m readability, fullscreen, network recovery, overnight soak, brightness/blanking behavior and human selection required before formal acceptance. No guarantee against burn-in.
