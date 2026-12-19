@@ -1,0 +1,2 @@
+# Agent workflow
+Dots coordinator, shared foundation owner, independent Apple/Google/Microsoft authors, independent QA. Separate branches/draft PRs, agree shared contract first. V1 concept, V2 layout/readability, V3 polish, further if gates fail. Evidence and issue trace per iteration. Sol highest available in Dots; use highest available effort for design/review, lower for routine work; verify selectable efforts. Codex/Astra optional, not required. Human final design selection. No live credentials, real data, automatic merge or deployment. Report blockers honestly.
