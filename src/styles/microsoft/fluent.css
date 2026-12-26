@@ -104,7 +104,6 @@
 	grid-template-rows: 1fr;
 	grid-column: 1 / -1;
 	display: grid;
-	grid-template-columns: 1.25fr 1.2fr 0.86fr 0.74fr 1.36fr;
 	padding: 0;
 	align-items: center;
 }
@@ -138,4 +137,41 @@
 .ms-board .ms-action button:focus-visible {
 	outline: 3px solid white;
 	outline-offset: 4px;
+}
+
+/* Reallocate the remaining height when detail rows or the preview are off. */
+.ms-board article:has(> h2 + .ms-field) {
+	grid-template-rows: 6% 1fr 1.3fr 1fr;
+}
+.ms-board article:has(.ms-lead):not(:has(> :nth-child(5))) {
+	grid-template-rows: 6% 2.6fr;
+	grid-auto-rows: 1fr;
+}
+.ms-board
+	article:is(:has(> h2 + .ms-field), :has(.ms-lead):not(:has(> :nth-child(5))))
+	> .ms-field {
+	display: grid;
+	align-content: center;
+}
+.stage[data-distance="far"] .ms-board {
+	--ms-health-width: 1.58fr;
+	font-size: 1.75vw;
+	font-weight: 600;
+}
+.stage[data-distance="far"] .ms-board .ms-field > div:first-child {
+	font-size: 1.26vw;
+	margin-bottom: 0.1vw;
+}
+.stage[data-distance="far"] .ms-board article > .ms-field {
+	padding-top: 0.45vw;
+}
+.stage[data-distance="far"] .ms-board .ms-infra .ms-field {
+	padding-block: 0.2vw;
+}
+.stage[data-distance="far"] .ms-board .ms-lead {
+	justify-content: space-around;
+}
+.stage[data-distance="far"] .ms-board .ms-action button,
+.stage[data-distance="far"] .ms-board .ms-infra .ms-field:last-child {
+	font-size: 1.65vw;
 }
