@@ -216,3 +216,64 @@
 	background: #ffc0a8;
 	color: #351b0d;
 }
+
+/* Redistribute the existing regions when optional details are omitted. */
+.mdLab .mdDevices:not(:has(> :nth-child(5))) {
+	grid-template-columns: none;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+}
+.mdLab .mdMedia:not(:has(.mdPreview)) .mdRender {
+	display: grid;
+	align-content: center;
+	gap: 0.75vw;
+	min-height: 45%;
+	font-size: 2.35vw;
+}
+.mdLab .mdDev:not(:has(.mdPair)) .mdCluster {
+	min-height: 52%;
+	grid-template-rows: 1fr 1fr;
+}
+.mdLab .mdDev:not(:has(.mdPair)) .mdAgent {
+	display: grid;
+	align-items: center;
+}
+.mdLab .mdDay:not(:has(> :nth-child(3))) .mdClock {
+	display: grid;
+	align-content: center;
+	min-height: 66%;
+}
+.mdLab .mdDay:not(:has(> :nth-child(3))) .mdLine {
+	margin-block: auto;
+}
+
+.stage[data-distance="far"] .mdLab {
+	font-size: 1.75vw;
+}
+.stage[data-distance="far"] .mdLab small {
+	font-size: 1.32vw;
+	line-height: 1.4;
+}
+.stage[data-distance="far"] .mdLab .mdClock {
+	font-size: 1.6vw;
+}
+.stage[data-distance="far"] .mdLab .mdAgent {
+	font-size: 2.2vw;
+}
+.stage[data-distance="far"] .mdLab .mdAction,
+.stage[data-distance="far"] .mdLab .mdAction > button {
+	font-size: 1.85vw;
+	font-weight: 700;
+}
+.stage[data-distance="far"] .mdLab .mdRender {
+	font-size: 2.1vw;
+}
+.stage[data-distance="far"] .mdLab .mdDevices {
+	font-size: 1.62vw;
+}
+.stage[data-distance="far"] .mdLab .mdDevices > div {
+	padding: 0.35vw 0.75vw;
+}
+.stage[data-distance="far"] .mdLab .mdMedia:not(:has(.mdPreview)) .mdRender {
+	font-size: 2.75vw;
+}
