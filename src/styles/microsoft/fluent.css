@@ -1,0 +1,141 @@
+.ms-board {
+	width: 100%;
+	height: 100%;
+	display: grid;
+	grid-template-columns: 6fr 6fr 5fr;
+	grid-template-rows: minmax(0, 85fr) minmax(0, 15fr);
+	gap: 1vw;
+	padding: 1vw 1.4vw 1.4vw;
+	background: #101114;
+	color: #f3f4f7;
+	font:
+		500 1.46vw / 1.3 system-ui,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	box-sizing: border-box;
+}
+.ms-board article {
+	display: grid;
+	grid-template-rows: 6% 45% 18% 18% 13%;
+	background: #202126;
+	border: 1px solid #35363b;
+	border-radius: 8px;
+	padding: 1.3vw 1.6vw;
+	min-width: 0;
+}
+.ms-board .ms-lead {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+}
+.ms-board .ms-action button {
+	font-size: 1.35vw;
+}
+.ms-board h2 {
+	display: flex;
+	align-items: center;
+	gap: 0.72vw;
+	color: #eef2fa;
+	font-size: 1.55vw;
+	margin: 0;
+	font-weight: 600;
+}
+.ms-board h2 svg {
+	width: 1.75vw;
+	height: 1.75vw;
+	stroke: #79c4ff;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+	stroke-width: 1.8;
+	fill: none;
+}
+.ms-board .ms-time {
+	display: flex;
+	align-items: baseline;
+	gap: 1.4vw;
+	letter-spacing: -0.04em;
+	font:
+		600 4.8vw / 1.4 system-ui,
+		sans-serif;
+}
+.ms-board .ms-time small {
+	font-size: 1.55vw;
+	color: #dce4ee;
+	letter-spacing: 0;
+}
+.ms-board .ms-weather,
+.ms-board .ms-agent {
+	font-size: 2.1vw;
+	color: #8acfff;
+	font-weight: 600;
+}
+.ms-board .ms-weather div {
+	font-size: 1.34vw;
+	color: #eef2fa;
+	font-weight: 500;
+	margin-top: 0.35vw;
+}
+.ms-board .ms-field {
+	border-top: 1px solid #414246;
+	padding-top: 0.68vw;
+}
+.ms-board .ms-field > div:first-child {
+	font-size: 1.16vw;
+	color: #bac1ce;
+	margin-bottom: 0.26vw;
+}
+.ms-board progress {
+	display: block;
+	width: 100%;
+	height: 0.52vw;
+	margin-top: 0.52vw;
+	accent-color: #78c4ff;
+}
+.ms-board .ms-preview {
+	width: 100%;
+	height: 78%;
+	border-radius: 5px;
+}
+.ms-board article > .ms-field:has(progress) {
+	color: #9edaff;
+	font-weight: 650;
+}
+.ms-board .ms-infra {
+	grid-template-rows: 1fr;
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: 1.25fr 1.2fr 0.86fr 0.74fr 1.36fr;
+	padding: 0;
+	align-items: center;
+}
+.ms-board .ms-infra .ms-field {
+	border-top: none;
+	border-left: 1px solid #414246;
+	padding: 0 1.2vw;
+	font-size: 1.38vw;
+}
+.ms-board .ms-infra .ms-field:first-child {
+	border-left: none;
+}
+.ms-board .ms-alert {
+	color: #ffb599;
+}
+.ms-board .ms-infra:has(.ms-alert) {
+	border-color: #c68962;
+}
+.ms-board .ms-infra .ms-field:has(.ms-alert) {
+	background: #442c25;
+	border-left: 4px solid #ffb599;
+	padding-block: 0.45vw;
+}
+.ms-board[data-night="true"] article {
+	background: #15161a;
+	color: #c3cad6;
+}
+.ms-board[data-night="true"] .ms-preview {
+	opacity: 0.64;
+}
+.ms-board .ms-action button:focus-visible {
+	outline: 3px solid white;
+	outline-offset: 4px;
+}
