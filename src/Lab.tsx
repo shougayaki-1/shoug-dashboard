@@ -4,6 +4,13 @@ import type { Snapshot } from "./domain.ts";
 import { fixture, type Scenario, scenarios } from "./fixtures.ts";
 import { Inspector } from "./Inspector.tsx";
 import { Kiosk } from "./Kiosk.tsx";
+import {
+	loadPreferences,
+	localAllowed,
+	type Preferences,
+	preferencesSchema,
+	Settings,
+} from "./Settings.tsx";
 import "./lab.css";
 
 type View = ComponentType<{ snapshot: Snapshot; approval: ReactNode }>;
@@ -12,12 +19,33 @@ for (const [path, module] of Object.entries(
 	import.meta.glob<{ default: View }>("./styles/*/index.tsx", { eager: true }),
 ))
 	views.set(path.split("/")[2], module.default);
+
+const styles = [...views.keys()];
+function load() {
+	const params = new URLSearchParams(location.hash.slice(1));
+	if (
+		new URLSearchParams(location.search).get("kiosk") === "1" &&
+		params.has("session")
+	) {
+		try {
+			const p = preferencesSchema.parse(
+				JSON.parse(params.get("session") ?? ""),
+			);
+			if (
+				styles.includes(p.style) &&
+				(p.source === "bundled" || localAllowed())
+			)
+				return p;
+		} catch {
+			/* ignore incomplete session */
+		}
+	}
+	return loadPreferences(styles);
+}
+
 export function Lab() {
-	const [style, change] = useState(
-		views.has("microsoft")
-			? "microsoft"
-			: (Array.from(views.keys()).at(-1) ?? "基盤"),
-	);
+	const [preferences, save] = useState<Preferences>(load);
+	const [style, change] = useState(preferences.style);
 	const [mode, set] = useState<Scenario>("normal");
 	const [decision, record] = useState<Decision>();
 	const View = views.get(style) ?? Inspector;
@@ -26,6 +54,7 @@ export function Lab() {
 		const scenario = params.get("scenario") ?? "";
 		return (
 			<Kiosk
+				preferences={preferences}
 				View={views.get(params.get("style") ?? "") ?? View}
 				mode={
 					Object.hasOwn(scenarios, scenario) ? (scenario as Scenario) : "normal"
@@ -69,10 +98,28 @@ export function Lab() {
 				>
 					模擬決定をリセット
 				</button>
+				<Settings
+					value={{ ...preferences, style }}
+					styles={styles}
+					onSave={(p) => {
+						save(p);
+						change(p.style);
+					}}
+				/>
 				<a
-					title="閲覧専用 ・ 23時から翌7時は黒画面（JST）"
+					title="閲覧専用 ・ 端末設定の時間帯で表示"
 					href={
-						"?" + new URLSearchParams({ kiosk: "1", style, scenario: mode })
+						"?" +
+						new URLSearchParams({
+							kiosk: "1",
+							style,
+							scenario: mode,
+						}) +
+						(JSON.stringify(loadPreferences(styles)) ===
+						JSON.stringify(preferences)
+							? ""
+							: "#" +
+								new URLSearchParams({ session: JSON.stringify(preferences) }))
 					}
 				>
 					常時表示
