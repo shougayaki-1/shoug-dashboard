@@ -3,6 +3,7 @@ import { Approval, type Decision } from "./Approval.tsx";
 import type { Snapshot } from "./domain.ts";
 import { fixture, type Scenario, scenarios } from "./fixtures.ts";
 import { Inspector } from "./Inspector.tsx";
+import { Kiosk } from "./Kiosk.tsx";
 import "./lab.css";
 
 type View = ComponentType<{ snapshot: Snapshot; approval: ReactNode }>;
@@ -20,6 +21,18 @@ export function Lab() {
 	const [mode, set] = useState<Scenario>("normal");
 	const [decision, record] = useState<Decision>();
 	const View = views.get(style) ?? Inspector;
+	const params = new URLSearchParams(location.search);
+	if (params.get("kiosk") === "1") {
+		const scenario = params.get("scenario") ?? "";
+		return (
+			<Kiosk
+				View={views.get(params.get("style") ?? "") ?? View}
+				mode={
+					Object.hasOwn(scenarios, scenario) ? (scenario as Scenario) : "normal"
+				}
+			/>
+		);
+	}
 	const s = fixture(mode);
 	return (
 		<>
@@ -56,6 +69,14 @@ export function Lab() {
 				>
 					模擬決定をリセット
 				</button>
+				<a
+					title="閲覧専用 ・ 23時から翌7時は黒画面（JST）"
+					href={
+						"?" + new URLSearchParams({ kiosk: "1", style, scenario: mode })
+					}
+				>
+					常時表示
+				</a>
 			</header>
 			<div className="stage">
 				<View
