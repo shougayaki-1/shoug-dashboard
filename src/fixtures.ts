@@ -87,7 +87,7 @@ export function fixture(mode: Scenario): Snapshot {
 				provenance: "self-report",
 			},
 			github: f("Issue 4　PR 2"),
-			ci: f("CI 成功　配備なし"),
+			ci: incident ? f("CI 失敗", "critical") : f("CI 成功　配備なし"),
 			usage: f("残り 80 / 100 回"),
 		},
 		media: {

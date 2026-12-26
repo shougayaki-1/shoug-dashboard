@@ -94,7 +94,7 @@
 	padding-top: 16px;
 	border-top: 1px solid #364b61;
 }
-.device-settings button:first-child {
+.device-settings :where(footer) button:where(:first-child) {
 	margin-right: auto;
 	background: transparent;
 }
@@ -131,5 +131,82 @@
 	}
 	.device-drift {
 		margin-top: 9px;
+	}
+}
+.setting-nav,
+.choices-grid,
+.module-list > div,
+.module-list label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.setting-nav h2 {
+	margin-right: auto;
+}
+.device-settings .setting-nav button,
+.device-settings .choices-grid button {
+	padding: 6px 12px;
+}
+.device-settings button[aria-pressed="true"] {
+	color: #baf5e7;
+	background: #17463f;
+	border-color: #65c7b3;
+}
+.device-settings .choices-grid button {
+	flex: 1;
+}
+.module-list {
+	display: grid;
+	gap: 1px;
+	margin: 6px 0 10px;
+	background: #354256;
+}
+.module-list > div {
+	padding: 10px 0;
+	background: #131f2e;
+}
+.module-list b {
+	min-width: 7em;
+	color: #a2bfdb;
+}
+.module-list label {
+	gap: 5px;
+	cursor: pointer;
+	flex: 1;
+	white-space: nowrap;
+	font-size: 14px;
+}
+.module-list input {
+	width: 17px;
+	height: 17px;
+	margin: 0;
+}
+.display-options {
+	padding-bottom: 12px;
+}
+.stage[data-distance="far"] .inspector {
+	font-size: 1.4vw;
+}
+.stage[data-distance="far"] .inspector .request {
+	font-size: 1.5vw;
+}
+@media (max-height: 660px) {
+	.module-list > div {
+		padding: 7px 0;
+	}
+	.device-settings .setting-nav button,
+	.device-settings .choices-grid button {
+		padding: 4px 10px;
+	}
+}
+@media (max-width: 680px) {
+	.module-list > div,
+	.setting-nav,
+	.choices-grid {
+		flex-wrap: wrap;
+	}
+	.module-list b {
+		width: 100%;
 	}
 }
