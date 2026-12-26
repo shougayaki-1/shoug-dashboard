@@ -100,11 +100,14 @@ function Preview() {
 export default function Microsoft({
 	snapshot,
 	approval,
+	hidden,
 }: {
 	snapshot: Snapshot;
 	approval: ReactNode;
+	hidden?: ReadonlySet<string>;
 }) {
 	const { life, dev, media, infra } = snapshot;
+	const show = (key: string) => !hidden?.has(key);
 	const hour = Number(
 		new Intl.DateTimeFormat("en-GB", {
 			timeZone: snapshot.timezone,
@@ -127,12 +130,16 @@ export default function Microsoft({
 					</div>
 					<div className="ms-weather">
 						{value(life.weather)}
-						<div>{value(life.forecast)}</div>
+						{show("forecast") && <div>{value(life.forecast)}</div>}
 					</div>
 				</div>
 				<Field label="今日と明日">{value(life.schedule)}</Field>
-				<Field label="重要な予定">{value(life.events)}</Field>
-				<Field label="未完了タスク">{value(life.tasks, summarize)}</Field>
+				{show("events") && (
+					<Field label="重要な予定">{value(life.events)}</Field>
+				)}
+				{show("tasks") && (
+					<Field label="未完了タスク">{value(life.tasks, summarize)}</Field>
+				)}
 			</article>
 			<article>
 				<Heading path="M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18">
@@ -167,17 +174,19 @@ export default function Microsoft({
 						))}
 					</Field>
 				</div>
-				<Field label="GitHub">{value(dev.github)}</Field>
-				<Field label="CI / CD">{value(dev.ci)}</Field>
-				<Field label="AI 利用枠">{value(dev.usage)}</Field>
+				{show("github") && <Field label="GitHub">{value(dev.github)}</Field>}
+				{show("ci") && <Field label="CI / CD">{value(dev.ci)}</Field>}
+				{show("usage") && <Field label="AI 利用枠">{value(dev.usage)}</Field>}
 			</article>
 			<article>
 				<Heading path="M3 4h18v16H3zM10 8l6 4-6 4z">映像制作</Heading>
-				<div className="ms-lead">
-					{value(media.preview, () => (
-						<Preview />
-					))}
-				</div>
+				{show("preview") && (
+					<div className="ms-lead">
+						{value(media.preview, () => (
+							<Preview />
+						))}
+					</div>
+				)}
 				<Field label="制作工程">{value(media.stage)}</Field>
 				<Field label="レンダリング">
 					{value(media.render, (t) => (
@@ -195,11 +204,27 @@ export default function Microsoft({
 				</Field>
 				<Field label="レビュー">{value(media.queue)}</Field>
 			</article>
-			<article className="ms-infra" aria-label="インフラ">
+			<article
+				className="ms-infra"
+				aria-label="インフラ"
+				style={{
+					gridTemplateColumns: [
+						"1.25fr",
+						show("load") && "1.2fr",
+						show("storage") && "0.86fr",
+						show("models") && "0.74fr",
+						"var(--ms-health-width, 1.36fr)",
+					]
+						.filter(Boolean)
+						.join(" "),
+				}}
+			>
 				<Field label="端末">{value(infra.hosts)}</Field>
-				<Field label="CPU ／ GPU ／ RAM">{value(infra.load)}</Field>
-				<Field label="NAS">{value(infra.storage)}</Field>
-				<Field label="Ollama">{value(infra.models)}</Field>
+				{show("load") && (
+					<Field label="CPU ／ GPU ／ RAM">{value(infra.load)}</Field>
+				)}
+				{show("storage") && <Field label="NAS">{value(infra.storage)}</Field>}
+				{show("models") && <Field label="Ollama">{value(infra.models)}</Field>}
 				<Field label="Web 稼働状況">{value(infra.health)}</Field>
 			</article>
 		</div>
