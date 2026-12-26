@@ -1,0 +1,50 @@
+.kiosk {
+	background: #000;
+	height: 100dvh;
+	width: 100%;
+	padding: 3px;
+}
+.screen {
+	height: 100%;
+	display: grid;
+	grid-template-rows: clamp(28px, 3vw, 54px) minmax(0, 1fr);
+	background: #0a1018;
+}
+.kiosk .stage {
+	height: 100%;
+	min-height: 0;
+}
+.kiosk[data-phase="dim"] .screen {
+	opacity: 0.68;
+}
+.ribbon {
+	display: flex;
+	align-items: center;
+	padding-inline: 1.6vw;
+	gap: 1.5vw;
+	font: 500 clamp(13px, 1.15vw, 24px) / 1.2 system-ui;
+	color: #a6b7cb;
+}
+.ribbon b {
+	color: #8fd7ca;
+}
+.ribbon :last-child {
+	margin-left: auto;
+}
+.ribbon strong,
+.kiosk .attention {
+	color: #ffca7d;
+}
+.toolbar a {
+	color: #9fdbff;
+	white-space: nowrap;
+}
+@media (max-width: 1100px) {
+	.toolbar {
+		font-size: 13px;
+		gap: 8px;
+	}
+	.toolbar span {
+		font-size: 0;
+	}
+}
