@@ -62,9 +62,11 @@ function Coast() {
 export default function Apple({
 	snapshot: s,
 	approval,
+	hidden,
 }: {
 	snapshot: Snapshot;
 	approval: ReactNode;
+	hidden?: ReadonlySet<string>;
 }) {
 	const { life: l, dev: d, media: m, infra: i } = s;
 	const hour = (new Date(s.generatedAt).getUTCHours() + 9) % 24;
@@ -82,21 +84,25 @@ export default function Apple({
 					</div>
 					<div className="ap-weather">
 						<div>{read(l.weather)}</div>
-						{read(l.forecast)}
+						{!hidden?.has("forecast") && read(l.forecast)}
 					</div>
 				</div>
 				<div className="ap-plan">
 					<span>予定</span>
 					{read(l.schedule)}
 				</div>
-				<div className="ap-plan">
-					<span>重要</span>
-					{read(l.events)}
-				</div>
-				<div className="ap-plan">
-					<span>未完了</span>
-					{read(l.tasks, summarize)}
-				</div>
+				{!hidden?.has("events") && (
+					<div className="ap-plan">
+						<span>重要</span>
+						{read(l.events)}
+					</div>
+				)}
+				{!hidden?.has("tasks") && (
+					<div className="ap-plan">
+						<span>未完了</span>
+						{read(l.tasks, summarize)}
+					</div>
+				)}
 			</section>
 			<section aria-label="AI と開発" className="ap-dev">
 				<div className="ap-line">
@@ -118,27 +124,31 @@ export default function Apple({
 						))}
 					</div>
 				</div>
-				<div className="ap-line">
-					<span>GitHub</span>
-					<div>{read(d.github)}</div>
-				</div>
-				<div className="ap-line">
-					<span>CI / CD</span>
-					<div>{read(d.ci)}</div>
-				</div>
-				<div className="ap-line">
-					<span>AI 利用枠</span>
-					<div>{read(d.usage)}</div>
-				</div>
+				{!hidden?.has("github") && (
+					<div className="ap-line">
+						<span>GitHub</span>
+						<div>{read(d.github)}</div>
+					</div>
+				)}
+				{!hidden?.has("ci") && (
+					<div className="ap-line">
+						<span>CI / CD</span>
+						<div>{read(d.ci)}</div>
+					</div>
+				)}
+				{!hidden?.has("usage") && (
+					<div className="ap-line">
+						<span>AI 利用枠</span>
+						<div>{read(d.usage)}</div>
+					</div>
+				)}
 			</section>
 			<section
 				aria-label="映像制作"
 				className="ap-media"
 				data-active={!statusOf(m.stage) && m.stage.value === "レンダリング"}
 			>
-				{read(m.preview, () => (
-					<Coast />
-				))}
+				{!hidden?.has("preview") && read(m.preview, () => <Coast />)}
 				<div className="ap-film">
 					<div className="ap-title">映像制作　·　{read(m.stage)}</div>
 					<div>
@@ -161,18 +171,24 @@ export default function Apple({
 					<span>端末</span>
 					<div>{read(i.hosts)}</div>
 				</div>
-				<div className="ap-line">
-					<span>CPU / GPU / RAM</span>
-					<div>{read(i.load)}</div>
-				</div>
-				<div className="ap-line">
-					<span>NAS</span>
-					<div>{read(i.storage)}</div>
-				</div>
-				<div className="ap-line">
-					<span>Ollama</span>
-					<div>{read(i.models)}</div>
-				</div>
+				{!hidden?.has("load") && (
+					<div className="ap-line">
+						<span>CPU / GPU / RAM</span>
+						<div>{read(i.load)}</div>
+					</div>
+				)}
+				{!hidden?.has("storage") && (
+					<div className="ap-line">
+						<span>NAS</span>
+						<div>{read(i.storage)}</div>
+					</div>
+				)}
+				{!hidden?.has("models") && (
+					<div className="ap-line">
+						<span>Ollama</span>
+						<div>{read(i.models)}</div>
+					</div>
+				)}
 			</section>
 		</div>
 	);
