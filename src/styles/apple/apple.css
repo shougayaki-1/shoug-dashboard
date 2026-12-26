@@ -134,3 +134,31 @@
 		radial-gradient(circle at 90% 10%, #a2aec5 0 3%, transparent 3.2%),
 		linear-gradient(#18273e, #111827);
 }
+
+.stage[data-distance="far"] .ap-board {
+	font-size: 1.74vw;
+}
+.stage[data-distance="far"] .ap-board > section {
+	padding: 1.25vw 1.6vw;
+}
+.stage[data-distance="far"] .ap-board .ap-time {
+	font-size: 7.1vw;
+}
+.stage[data-distance="far"] .ap-board .ap-plan {
+	font-size: 1.95vw;
+	font-weight: 600;
+}
+.stage[data-distance="far"] .ap-board .ap-dev .ap-line:first-child,
+.stage[data-distance="far"] .ap-board .ap-host .ap-line:first-child {
+	font-size: 1.95vw;
+	font-weight: 650;
+}
+.stage[data-distance="far"] .ap-board .ap-dev .ap-line > .request {
+	font-size: 1.75vw;
+}
+.stage[data-distance="far"] .ap-board .ap-coast {
+	width: 41%;
+}
+.stage[data-distance="far"] .ap-board .ap-render {
+	font-size: 2.85vw;
+}
