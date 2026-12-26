@@ -12,3 +12,9 @@ Keep independent components under src/styles/{apple,google,microsoft}. No approv
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm run ui` (installed Edge, or BROWSER_CHANNEL=chrome with installed Chrome). Local captures go to ignored captures/. CI runs the same checks without uploading images.
 
 Local evidence before style work: 14 tests, 12 scenarios at each of 1920×1080 and 1280×720 CSS pixels in headless Edge with GPU disabled. Initial single navigation loadEventEnd 54.5 and 44.5 ms respectively, no runtime or idle benchmark. Neither size is a measured Chromebook viewport. Physical readability, overnight testing, independent QA and human selection remain open.
+
+## Lab and synthetic decisions (#8, #11)
+
+The toolbar discovers each installed src/styles/*/index.tsx. Switch styles to compare the same fixture and decision. Changing scenario or pressing the reset button discards the simulated decision. The fixed scenario clock determines expiry. The Lab models one synthetic request at a time, with no login, storage, provider call or execution. Open the highlighted count with Enter, simulate reauthentication, then choose a decision. Escape returns to the dashboard. Expired, superseded and recorded requests are read-only.
+
+Run npm run build and npm run ui to check all installed variants and generate local images for each scenario and dialog. Do not publish captures of real data.
