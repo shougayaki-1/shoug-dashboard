@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { pending, type Snapshot } from "./domain.ts";
 import { fixture, type Scenario } from "./fixtures.ts";
+import { effectiveHidden } from "./modules.ts";
 import type { Preferences } from "./Settings.tsx";
 import { displayAt } from "./schedule.ts";
 import { useDisplay } from "./useDisplay.ts";
@@ -11,7 +12,11 @@ export function Kiosk({
 	mode,
 	preferences,
 }: {
-	View: ComponentType<{ snapshot: Snapshot; approval: ReactNode }>;
+	View: ComponentType<{
+		snapshot: Snapshot;
+		hidden?: ReadonlySet<string>;
+		approval: ReactNode;
+	}>;
 	mode: Scenario;
 	preferences: Preferences;
 }) {
@@ -89,9 +94,10 @@ export function Kiosk({
 						</span>
 					)}
 				</div>
-				<div className="stage">
+				<div className="stage" data-distance={preferences.distance}>
 					<View
 						snapshot={s}
+						hidden={effectiveHidden(s, preferences.hidden)}
 						approval={
 							<strong className={count && !offline ? "attention" : undefined}>
 								{offline || count === undefined

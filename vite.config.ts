@@ -20,13 +20,28 @@ const serveDemo: Connect.NextHandleFunction = (req, res, next) => {
 	}
 	const params = new URLSearchParams(search);
 	const mode = params.get("scenario");
-	if (extra !== undefined || params.size !== 1 || !isScenario(mode)) {
+	const rawStep = params.get("step");
+	if (
+		extra !== undefined ||
+		!isScenario(mode) ||
+		params.size !== (rawStep === null ? 1 : 2) ||
+		(rawStep !== null &&
+			(mode !== "rendering" || !/^(?:[0-9]|1[0-2])$/.test(rawStep)))
+	) {
 		res.writeHead(400).end();
 		return;
 	}
 	const now = new Date();
 	res.setHeader("Content-Type", "application/json; charset=utf-8");
-	res.end(JSON.stringify(demoSnapshot(mode, now, now)));
+	res.end(
+		JSON.stringify(
+			demoSnapshot(
+				mode,
+				now,
+				new Date(now.getTime() - Number(rawStep) * 60000),
+			),
+		),
+	);
 };
 
 export default defineConfig({

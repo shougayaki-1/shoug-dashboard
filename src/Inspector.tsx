@@ -31,10 +31,12 @@ function Row<T>({
 }
 export function Inspector({
 	snapshot: s,
+	hidden,
 	approval,
 }: {
 	snapshot: Snapshot;
 	approval: React.ReactNode;
+	hidden?: ReadonlySet<string>;
 }) {
 	const { life: l, dev: d, media: m, infra: i } = s;
 	return (
@@ -43,10 +45,12 @@ export function Inspector({
 				<h2>生活と予定</h2>
 				<Row label="日時" item={l.clock} />
 				<Row label="天気" item={l.weather} />
-				<Row label="予報" item={l.forecast} />
+				{!hidden?.has("forecast") && <Row label="予報" item={l.forecast} />}
 				<Row label="予定" item={l.schedule} />
-				<Row label="重要" item={l.events} />
-				<Row label="未完了" item={l.tasks} format={summarize} />
+				{!hidden?.has("events") && <Row label="重要" item={l.events} />}
+				{!hidden?.has("tasks") && (
+					<Row label="未完了" item={l.tasks} format={summarize} />
+				)}
 			</section>
 			<section>
 				<h2>AI と開発</h2>
@@ -65,29 +69,31 @@ export function Inspector({
 							: "")
 					}
 				/>
-				<Row label="GitHub" item={d.github} />
-				<Row label="CI/CD" item={d.ci} />
-				<Row label="AI 利用" item={d.usage} />
+				{!hidden?.has("github") && <Row label="GitHub" item={d.github} />}
+				{!hidden?.has("ci") && <Row label="CI/CD" item={d.ci} />}
+				{!hidden?.has("usage") && <Row label="AI 利用" item={d.usage} />}
 			</section>
 			<section>
 				<h2>映像制作</h2>
 				<Row label="出力" item={m.render} />
 				<Row label="キュー" item={m.queue} />
 				<Row label="工程" item={m.stage} />
-				<Row
-					label="プレビュー"
-					item={m.preview}
-					format={() => (
-						<span className="scene" role="img" aria-label="合成風景" />
-					)}
-				/>
+				{!hidden?.has("preview") && (
+					<Row
+						label="プレビュー"
+						item={m.preview}
+						format={() => (
+							<span className="scene" role="img" aria-label="合成風景" />
+						)}
+					/>
+				)}
 			</section>
 			<section>
 				<h2>インフラ</h2>
 				<Row label="端末" item={i.hosts} />
-				<Row label="CPU/GPU/RAM" item={i.load} />
-				<Row label="NAS" item={i.storage} />
-				<Row label="Ollama" item={i.models} />
+				{!hidden?.has("load") && <Row label="CPU/GPU/RAM" item={i.load} />}
+				{!hidden?.has("storage") && <Row label="NAS" item={i.storage} />}
+				{!hidden?.has("models") && <Row label="Ollama" item={i.models} />}
 				<Row label="Web" item={i.health} />
 			</section>
 		</main>

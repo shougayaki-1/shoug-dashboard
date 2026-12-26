@@ -4,6 +4,7 @@ import type { Snapshot } from "./domain.ts";
 import { fixture, type Scenario, scenarios } from "./fixtures.ts";
 import { Inspector } from "./Inspector.tsx";
 import { Kiosk } from "./Kiosk.tsx";
+import { effectiveHidden } from "./modules.ts";
 import {
 	loadPreferences,
 	localAllowed,
@@ -13,7 +14,11 @@ import {
 } from "./Settings.tsx";
 import "./lab.css";
 
-type View = ComponentType<{ snapshot: Snapshot; approval: ReactNode }>;
+type View = ComponentType<{
+	snapshot: Snapshot;
+	hidden?: ReadonlySet<string>;
+	approval: ReactNode;
+}>;
 const views = new Map<string, View>([["基盤", Inspector]]);
 for (const [path, module] of Object.entries(
 	import.meta.glob<{ default: View }>("./styles/*/index.tsx", { eager: true }),
@@ -125,9 +130,10 @@ export function Lab() {
 					常時表示
 				</a>
 			</header>
-			<div className="stage">
+			<div className="stage" data-distance={preferences.distance}>
 				<View
 					snapshot={s}
+					hidden={effectiveHidden(s, preferences.hidden)}
 					approval={
 						<Approval
 							key={mode}
