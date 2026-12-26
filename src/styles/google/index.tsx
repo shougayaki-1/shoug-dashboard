@@ -62,9 +62,11 @@ function Landscape() {
 export default function MaterialDashboard({
 	snapshot: s,
 	approval,
+	hidden,
 }: {
 	snapshot: Snapshot;
 	approval: React.ReactNode;
+	hidden?: ReadonlySet<string>;
 }) {
 	const { life: l, dev: d, media: m, infra: i } = s;
 	const hour = (new Date(s.generatedAt).getUTCHours() + 9) % 24;
@@ -83,20 +85,24 @@ export default function MaterialDashboard({
 						);
 					})}
 					<div className="mdWeather">{show(l.weather)}</div>
-					<div>{show(l.forecast)}</div>
+					{!hidden?.has("forecast") && <div>{show(l.forecast)}</div>}
 				</div>
 				<div className="mdLine">
 					<small>スケジュール</small>
 					{show(l.schedule)}
 				</div>
-				<div className="mdLine">
-					<small>大切な予定</small>
-					{show(l.events)}
-				</div>
-				<div className="mdLine">
-					<small>未完了タスク</small>
-					{show(l.tasks, summarize)}
-				</div>
+				{!hidden?.has("events") && (
+					<div className="mdLine">
+						<small>大切な予定</small>
+						{show(l.events)}
+					</div>
+				)}
+				{!hidden?.has("tasks") && (
+					<div className="mdLine">
+						<small>未完了タスク</small>
+						{show(l.tasks, summarize)}
+					</div>
+				)}
 			</section>
 			<section className="mdDev">
 				<h2>AI と開発</h2>
@@ -128,26 +134,34 @@ export default function MaterialDashboard({
 						</>
 					))}
 				</div>
-				<div className="mdPair">
-					<small>GitHub</small>
-					{show(d.github)}
-				</div>
-				<div className="mdPair">
-					<small>CI/CD</small>
-					{show(d.ci)}
-				</div>
-				<div className="mdPair">
-					<small>AI 利用枠</small>
-					{show(d.usage)}
-				</div>
+				{!hidden?.has("github") && (
+					<div className="mdPair">
+						<small>GitHub</small>
+						{show(d.github)}
+					</div>
+				)}
+				{!hidden?.has("ci") && (
+					<div className="mdPair">
+						<small>CI/CD</small>
+						{show(d.ci)}
+					</div>
+				)}
+				{!hidden?.has("usage") && (
+					<div className="mdPair">
+						<small>AI 利用枠</small>
+						{show(d.usage)}
+					</div>
+				)}
 			</section>
 			<section className="mdMedia">
 				<h2>映像制作</h2>
-				<div className="mdPreview">
-					{show(m.preview, () => (
-						<Landscape />
-					))}
-				</div>
+				{!hidden?.has("preview") && (
+					<div className="mdPreview">
+						{show(m.preview, () => (
+							<Landscape />
+						))}
+					</div>
+				)}
 				<div
 					className="mdRender"
 					data-active={
@@ -173,18 +187,24 @@ export default function MaterialDashboard({
 					<small>端末</small>
 					{show(i.hosts)}
 				</div>
-				<div>
-					<small>CPU ／ GPU ／ RAM</small>
-					{show(i.load)}
-				</div>
-				<div>
-					<small>NAS</small>
-					{show(i.storage)}
-				</div>
-				<div>
-					<small>Ollama</small>
-					{show(i.models)}
-				</div>
+				{!hidden?.has("load") && (
+					<div>
+						<small>CPU ／ GPU ／ RAM</small>
+						{show(i.load)}
+					</div>
+				)}
+				{!hidden?.has("storage") && (
+					<div>
+						<small>NAS</small>
+						{show(i.storage)}
+					</div>
+				)}
+				{!hidden?.has("models") && (
+					<div>
+						<small>Ollama</small>
+						{show(i.models)}
+					</div>
+				)}
 				<div className={statusOf(i.health) ? "mdAlert" : ""}>
 					<small>Web</small>
 					{show(i.health)}
