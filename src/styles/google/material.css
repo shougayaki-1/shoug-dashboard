@@ -1,0 +1,218 @@
+.mdLab {
+	height: 100%;
+	width: 100%;
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: 35fr 35fr 30fr;
+	grid-template-rows: minmax(0, 1fr) 15%;
+	gap: 0.9vw;
+	padding: 1vw 1.35vw 1.35vw;
+	background: #100f14;
+	color: #f2ecf6;
+	font:
+		550 1.48vw / 1.32 system-ui,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+.mdLab section {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 0.42vw;
+	min-width: 0;
+	min-height: 0;
+	background: #232029;
+	border-radius: 2.35vw;
+	padding: 1.55vw;
+}
+.mdLab section > h2 {
+	font-size: 1.75vw;
+	margin: 0;
+	font-weight: 650;
+}
+.mdLab small {
+	font-size: 1.13vw;
+	font-weight: 550;
+	color: #cfc5d6;
+	display: block;
+	line-height: 1.6;
+}
+.mdLab em {
+	color: #ffbcb4;
+	font-style: normal;
+	font-weight: 750;
+}
+.mdLab .mdDay {
+	padding: 0 0 1.15vw;
+	background: #23251e;
+}
+.mdLab .mdDay small {
+	color: #c0d59b;
+}
+.mdLab .mdClock {
+	border-radius: 2.35vw 2.35vw 4.6vw 0.65vw;
+	background: #39472d;
+	color: #e1f6bc;
+	padding: 1.45vw 2vw;
+	position: relative;
+	font-size: 1.37vw;
+}
+.mdLab .mdClock strong {
+	display: block;
+	font-size: 6.8vw;
+	line-height: 1.45;
+	letter-spacing: -0.05em;
+	font-weight: 550;
+}
+.mdLab .mdClock:after {
+	content: "";
+	position: absolute;
+	right: 2vw;
+	top: 2.3vw;
+	width: 6.3vw;
+	aspect-ratio: 1;
+	background: #edff96;
+	clip-path: polygon(
+		50% 0%,
+		60% 13%,
+		75% 7%,
+		78% 23%,
+		94% 25%,
+		87% 40%,
+		100% 50%,
+		87% 60%,
+		94% 75%,
+		78% 77%,
+		75% 93%,
+		60% 87%,
+		50% 100%,
+		40% 87%,
+		25% 93%,
+		22% 77%,
+		6% 75%,
+		13% 60%,
+		0 50%,
+		13% 40%,
+		6% 25%,
+		22% 23%,
+		25% 7%,
+		40% 13%
+	);
+}
+.mdLab[data-night="true"] .mdClock {
+	background: #30364e;
+	color: #d4deff;
+}
+.mdLab[data-night="true"] .mdClock:after {
+	clip-path: none;
+	background: radial-gradient(circle at 70% 30%, transparent 49%, #c4ceff 50%);
+	border-radius: 50%;
+}
+.mdLab .mdWeather {
+	margin: 0 0 0.25vw;
+	font-size: 1.8vw;
+}
+.mdLab .mdDay .mdLine {
+	padding: 0 1.9vw;
+}
+.mdLab .mdDev {
+	background: #272230;
+}
+.mdLab .mdDev > h2 {
+	color: #d8bfff;
+}
+.mdLab .mdCluster {
+	display: grid;
+	gap: 0.4vw;
+}
+.mdLab .mdAgent {
+	background: #503869;
+	color: #f1e1ff;
+	border-radius: 3vw 3vw 0.55vw 0.55vw;
+	text-align: center;
+	font-size: 1.9vw;
+	padding: 1.3vw 0.3vw;
+}
+.mdLab .mdAction {
+	display: grid;
+	align-items: center;
+	text-align: center;
+	background: #3c3449;
+	min-height: 3.8vw;
+	border-radius: 0.55vw 0.55vw 3vw 3vw;
+}
+.mdLab .mdAgent[data-active="true"] {
+	background: #d9baff;
+	color: #251435;
+}
+.mdLab .mdAction > button {
+	font-size: 1.4vw;
+	width: 100%;
+	min-height: 3.8vw;
+	border-radius: 0.55vw 0.55vw 3vw 3vw;
+}
+.mdLab .mdLine b {
+	float: right;
+	font-weight: 600;
+	color: #ddc9ff;
+}
+.mdLab .mdPair {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border-top: 1px solid #ffffff24;
+	padding-top: 0.8vw;
+}
+.mdLab .mdMedia {
+	background: #2d2224;
+}
+.mdLab .mdMedia h2,
+.mdLab .mdMedia small {
+	color: #ffcdbb;
+}
+.mdLab .mdPreview {
+	height: 40%;
+}
+.mdLab svg {
+	width: 100%;
+	height: 100%;
+	border-radius: 4vw 0.65vw 4vw 0.65vw;
+	display: block;
+}
+.mdLab .mdRender {
+	background: #58372e;
+	color: #ffdfcb;
+	border-radius: 1.4vw;
+	padding: 0.8vw 1.25vw;
+	font-size: 1.7vw;
+}
+.mdLab .mdDevices {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: 24fr 23fr 16fr 13fr 24fr;
+	align-items: center;
+	padding: 0 1.3vw;
+	background: #1e242b;
+	font-size: 1.38vw;
+}
+.mdLab .mdDevices small {
+	color: #b7cce7;
+}
+.mdLab .mdDevices > div {
+	padding: 0.65vw 1vw;
+}
+.mdLab .mdAlert {
+	background: #652c31;
+	box-shadow: inset 0.4vw 0 #ffb0a8;
+	font-weight: 700;
+	border-radius: 0.45vw 1.5vw 1.5vw 0.45vw;
+	color: #fff1ec;
+}
+.mdLab .mdAlert small {
+	color: #ffdfd7;
+}
+.mdLab .mdRender[data-active="true"],
+.mdLab .mdRender[data-active="true"] small {
+	background: #ffc0a8;
+	color: #351b0d;
+}
