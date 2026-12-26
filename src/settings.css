@@ -1,0 +1,135 @@
+.device-settings {
+	color-scheme: dark;
+	color: #e6eef9;
+	background: #131f2e;
+	font:
+		15px / 1.5 system-ui,
+		sans-serif;
+	width: min(700px, 96vw);
+	max-height: 94dvh;
+	border: 1px solid #476077;
+	border-radius: 20px;
+	padding: clamp(16px, 3vw, 28px);
+}
+.device-settings::backdrop {
+	background: #020911d9;
+}
+.device-settings h2 {
+	margin: 0;
+	font-size: 23px;
+}
+.device-settings p {
+	font-size: 14px;
+	color: #b4c6da;
+	margin: 7px 0 0;
+}
+.device-settings [role="alert"] {
+	color: #ffc8a1;
+}
+.device-readout {
+	display: flex;
+	justify-content: space-between;
+	gap: 14px;
+	flex-wrap: wrap;
+	padding: 14px 16px;
+	background: #0c1622;
+	border-radius: 12px;
+	margin: 14px 0 18px;
+	color: #a3bad0;
+	font-size: 13px;
+}
+.device-readout strong {
+	display: block;
+	color: #9ce6d8;
+	font: 600 16px / 1.6 system-ui;
+	font-variant-numeric: tabular-nums;
+}
+.device-fields,
+.device-settings footer,
+.device-drift {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.device-fields label {
+	display: grid;
+	flex: 1 1 112px;
+	gap: 5px;
+}
+.device-settings :is(input, select, button) {
+	font: inherit;
+	border: 1px solid #50637a;
+	background: #1b2d42;
+	color: #edf5ff;
+	padding: 8px 10px;
+	border-radius: 9px;
+	cursor: pointer;
+	accent-color: #8adcc9;
+}
+.device-settings fieldset {
+	padding: 0;
+	margin: 18px 0;
+	border: 0;
+	min-width: 0;
+}
+.device-settings legend {
+	font-size: 17px;
+	font-weight: 600;
+	padding: 0;
+	margin-bottom: 10px;
+}
+.device-drift {
+	margin-top: 16px;
+	width: fit-content;
+	cursor: pointer;
+}
+.device-drift input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+}
+.device-settings footer {
+	justify-content: flex-end;
+	padding-top: 16px;
+	border-top: 1px solid #364b61;
+}
+.device-settings button:first-child {
+	margin-right: auto;
+	background: transparent;
+}
+.device-settings button[value="persist"] {
+	color: #0e2026;
+	background: #96e5d6;
+	font-weight: 700;
+}
+.device-settings button:hover {
+	border-color: #dcfff9;
+}
+@media (max-height: 660px) {
+	.device-settings {
+		padding: 12px 20px;
+	}
+	.device-settings h2 {
+		font-size: 19px;
+	}
+	.device-readout {
+		margin: 6px 0;
+		padding: 7px 12px;
+	}
+	.device-settings fieldset {
+		margin: 9px 0;
+	}
+	.device-settings legend {
+		margin-bottom: 4px;
+	}
+	.device-settings p {
+		margin: 3px 0;
+	}
+	.device-settings footer {
+		padding-top: 8px;
+	}
+	.device-drift {
+		margin-top: 9px;
+	}
+}

@@ -15,7 +15,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit
       - run: npm run lint && npm run typecheck && npm test && npm run build
-      - run: node tests/kiosk.mjs && node tests/soak.mjs
+      - run: node tests/device.mjs && node tests/kiosk.mjs && node tests/soak.mjs
         env:
           BROWSER_CHANNEL: chrome
       - run: npm run ui
