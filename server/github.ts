@@ -206,9 +206,11 @@ class Held extends Error {}
 export function createGitHubCollector({
 	fetcher = fetch,
 	now = Date.now,
+	monotonicNow = () => performance.now(),
 }: {
 	fetcher?: Fetcher;
 	now?: () => number;
+	monotonicNow?: () => number;
 } = {}) {
 	const attempts: number[] = [];
 	const cache = new Map<string, Entry>();
@@ -216,6 +218,9 @@ export function createGitHubCollector({
 	let clockRolledBack = false;
 	let nextPoll = 0;
 	let heldUntil = 0;
+	let monotonicHeldUntil = 0;
+	let latestMonotonic = 0;
+	let invalidMonotonic = false;
 	let issues: Snapshot["issues"] = initial();
 	let prs: Snapshot["prs"] = initial();
 	let ci: Snapshot["ci"] = initial();
@@ -231,14 +236,41 @@ export function createGitHubCollector({
 		latestClock = t;
 		return t;
 	}
-	function holdFrom(response: Response, t: number) {
+	// Elapsed time is independent of wall-clock changes. A broken or rolled
+	// back monotonic source permanently closes this collector's dispatch gate.
+	function elapsed() {
+		const t = monotonicNow();
+		if (
+			!Number.isFinite(t) ||
+			t < latestMonotonic ||
+			t < 0 ||
+			t > Number.MAX_SAFE_INTEGER
+		) {
+			invalidMonotonic = true;
+			return latestMonotonic;
+		}
+		latestMonotonic = t;
+		return t;
+	}
+	function holdFrom(response: Response, t: number, sentAt: number) {
 		let until = 0;
+		let duration = 0;
+		const earliestWall = Math.min(t, sentAt);
 		const retry = response.headers.get("retry-after");
 		if (retry !== null) {
 			const retryMs = /^\d+$/.test(retry)
 				? t + Number(retry) * 1000
 				: Date.parse(retry);
-			if (Number.isFinite(retryMs)) until = Math.max(until, retryMs);
+			if (Number.isFinite(retryMs)) {
+				until = Math.max(until, retryMs);
+				duration = Math.max(
+					duration,
+					/^\d+$/.test(retry) ? Number(retry) * 1000 : retryMs - earliestWall,
+				);
+			} else {
+				until = Math.max(until, t + githubPollMs);
+				duration = Math.max(duration, githubPollMs);
+			}
 		}
 		if (response.headers.get("x-ratelimit-remaining") === "0") {
 			const value = response.headers.get("x-ratelimit-reset");
@@ -246,27 +278,40 @@ export function createGitHubCollector({
 				value !== null && /^\d+$/.test(value) ? Number(value) * 1000 : NaN;
 			until = Math.max(
 				until,
-				Number.isFinite(reset) ? reset + 1000 : t + githubPollMs,
+				Number.isFinite(reset)
+					? Math.max(reset + 1000, t + githubPollMs)
+					: t + githubPollMs,
+			);
+			duration = Math.max(
+				duration,
+				githubPollMs,
+				Number.isFinite(reset) ? reset + 1000 - earliestWall : 0,
 			);
 		}
-		if ([403, 429].includes(response.status))
+		if ([403, 429].includes(response.status)) {
 			until = Math.max(until, t + githubPollMs);
+			duration = Math.max(duration, githubPollMs);
+		}
 		heldUntil = Math.max(heldUntil, until);
+		monotonicHeldUntil = Math.max(monotonicHeldUntil, elapsed() + duration);
 	}
 	async function getPage<T extends PageResult>(
 		url: string,
 		parse: (data: unknown, headers: Headers, at: number) => T,
 	): Promise<T> {
 		const t = clock();
-		while (attempts.length && attempts[0] <= t - hour) attempts.shift();
+		const m = elapsed();
+		while (attempts.length && attempts[0] <= m - hour) attempts.shift();
 		if (
 			clockRolledBack ||
+			invalidMonotonic ||
 			t < heldUntil ||
+			m < monotonicHeldUntil ||
 			attempts.length >= githubRequestBudget
 		)
 			throw new Held();
 		// Charge every dispatched request, even on timeout, 304, and failure.
-		attempts.push(t);
+		attempts.push(m);
 		dispatched++;
 		const previous = cache.get(url);
 		const headers: Record<string, string> = {
@@ -285,7 +330,7 @@ export function createGitHubCollector({
 			referrerPolicy: "no-referrer",
 		});
 		signal.throwIfAborted();
-		holdFrom(response, clock());
+		holdFrom(response, clock(), t);
 		if (response.redirected || (response.url && response.url !== url)) {
 			cache.delete(url);
 			void response.body?.cancel().catch(() => {});
@@ -415,9 +460,12 @@ export function createGitHubCollector({
 	}
 	function snapshot(): Snapshot {
 		const t = clock();
+		elapsed();
 		function age<T>(f: Fact<T>): Fact<T> {
 			return f.status === "fresh" &&
-				(clockRolledBack || !isPublicGitHubFactCurrent(f, t))
+				(clockRolledBack ||
+					invalidMonotonic ||
+					!isPublicGitHubFactCurrent(f, t))
 				? { ...f, status: "stale", value: null }
 				: f;
 		}
@@ -434,9 +482,11 @@ export function createGitHubCollector({
 	return {
 		getSnapshot(): Promise<Snapshot> {
 			if (inflight) return inflight;
-			const t = clock();
-			if (clockRolledBack || t < nextPoll) return Promise.resolve(snapshot());
-			nextPoll = t + githubPollMs;
+			clock();
+			const m = elapsed();
+			if (clockRolledBack || invalidMonotonic || m < nextPoll)
+				return Promise.resolve(snapshot());
+			nextPoll = m + githubPollMs;
 			inflight = collectCounts()
 				.then(snapshot)
 				.finally(() => {

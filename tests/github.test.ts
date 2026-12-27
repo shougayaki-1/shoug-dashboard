@@ -53,10 +53,12 @@ function fixture(
 	) => Response | Promise<Response>,
 ) {
 	let time = start;
+	let monotonicTime = 0;
 	let round = 0;
 	const calls: { url: string; headers: Headers; init: RequestInit }[] = [];
 	const client = createGitHubCollector({
 		now: () => time,
+		monotonicNow: () => monotonicTime,
 		fetcher: async (input, init) => {
 			const url = new URL(String(input));
 			assert.equal(url.origin, "https://api.github.com");
@@ -80,7 +82,14 @@ function fixture(
 		calls,
 		tick: (ms = githubPollMs) => {
 			time += ms;
+			monotonicTime += ms;
 			round++;
+		},
+		jumpWall: (ms: number) => {
+			time += ms;
+		},
+		setMonotonic: (ms: number) => {
+			monotonicTime = ms;
 		},
 		rewind: (ms: number) => {
 			time -= ms;
@@ -336,4 +345,102 @@ test("failed replacement clears its validator; no old values on errors", async (
 	assert.equal((await f.client.getSnapshot()).issues.value, null);
 	f.tick();
 	assert.deepEqual((await f.client.getSnapshot()).issues.value, { open: 0 });
+});
+
+test("wall forward jumps cannot accelerate dispatch cadence or expire rolling attempts", async () => {
+	const f = fixture((url) => {
+		if (url.pathname.endsWith("/runs")) return response(ci());
+		const n = Number(url.searchParams.get("page"));
+		return response(
+			[url.pathname.endsWith("/issues") ? issue(n) : pull(n)],
+			n < 3 ? { link: next } : {},
+		);
+	});
+	for (let i = 0; i < 4; i++) {
+		await f.client.getSnapshot();
+		if (i < 3) f.tick();
+	}
+	assert.equal(f.calls.length, 28);
+	f.jumpWall(24 * 60 * 60_000);
+	assert.equal((await f.client.getSnapshot()).issues.value, null);
+	assert.equal(f.calls.length, 28);
+	f.tick(githubPollMs - 1);
+	await f.client.getSnapshot();
+	assert.equal(f.calls.length, 28);
+	f.tick(1);
+	await f.client.getSnapshot();
+	assert.equal(f.calls.length, 35);
+});
+test("provider relative and absolute holds require elapsed time despite wall forward jump", async () => {
+	const cases: Record<string, string>[] = [
+		{ "retry-after": "3600" },
+		{ "retry-after": new Date(start + 3600000).toUTCString() },
+		{
+			"x-ratelimit-remaining": "0",
+			"x-ratelimit-reset": String((start + 3600000 - 1000) / 1000),
+		},
+	];
+	for (const headers of cases) {
+		const f = fixture((url, _headers, round) =>
+			round === 0
+				? new Response(null, {
+						status: 429,
+						headers,
+					})
+				: good(url),
+		);
+		await f.client.getSnapshot();
+		assert.equal(f.calls.length, 1);
+		f.jumpWall(24 * 60 * 60_000);
+		for (let i = 0; i < 3; i++) {
+			f.tick();
+			await f.client.getSnapshot();
+			assert.equal(f.calls.length, 1);
+		}
+		f.tick();
+		await f.client.getSnapshot();
+		assert.equal(f.calls.length, 4);
+	}
+});
+test("invalid or reversed monotonic clock closes dispatch and withholds earlier values", async () => {
+	for (const bad of [NaN, Infinity, -1, 1]) {
+		const f = fixture(good);
+		await f.client.getSnapshot();
+		f.tick();
+		await f.client.getSnapshot();
+		assert.equal(f.calls.length, 6);
+		f.setMonotonic(bad);
+		assert.equal((await f.client.getSnapshot()).issues.value, null);
+		f.setMonotonic(3600000);
+		assert.equal((await f.client.getSnapshot()).issues.value, null);
+		assert.equal(f.calls.length, 6);
+	}
+});
+test("rolling cap charges later pages by actual elapsed dispatch, not poll start", async () => {
+	let f: ReturnType<typeof fixture>;
+	let first = true;
+	f = fixture((url) => {
+		if (first) {
+			first = false;
+			f.tick(githubPollMs - 1);
+		}
+		if (url.pathname.endsWith("/runs")) return response(ci());
+		const n = Number(url.searchParams.get("page"));
+		return response(
+			[url.pathname.endsWith("/issues") ? issue(n) : pull(n)],
+			n < 3 ? { link: next } : {},
+		);
+	});
+	await f.client.getSnapshot();
+	f.tick(1);
+	for (let i = 0; i < 3; i++) {
+		await f.client.getSnapshot();
+		f.tick();
+	}
+	assert.equal(f.calls.length, 28);
+	// Only first dispatch has reached one hour; six delayed page requests
+	// remain chargeable. Even after a wall jump at most three new calls fit.
+	f.jumpWall(24 * 60 * 60_000);
+	await f.client.getSnapshot();
+	assert.equal(f.calls.length, 31);
 });
