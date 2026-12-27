@@ -1,33 +1,67 @@
-import { useRef, useState } from "react";
-import { pending, type Snapshot, statusOf } from "./domain.ts";
-export type Decision = {
-	revision: string;
-	id: string;
-	choice: string;
-	actor: string;
-	time: string;
-};
+import { useEffect, useRef, useState } from "react";
+import {
+	admitMockDecision,
+	type Decision,
+	hasCurrentApprovalFact,
+	mockChoices,
+	pending,
+	type Snapshot,
+	statusOf,
+} from "./domain.ts";
 export function Approval({
 	snapshot: s,
 	decision,
 	record,
+	clock,
 }: {
 	snapshot: Snapshot;
 	decision?: Decision;
 	record: (d: Decision) => void;
+	clock: () => number;
 }) {
 	const modal = useRef<HTMLDialogElement>(null);
 	const [verified, verify] = useState(false);
 	const f = s.dev.approvals;
 	const r = f.value?.[0];
-	if (
-		!["mock", "fresh"].includes(f.status) ||
-		f.severity === "unknown" ||
-		!f.value
-	)
-		return <>承認 {statusOf(f)}</>;
-	if (f.value.length > 1)
-		return <>承認待ち {pending(s)?.length}件（閲覧のみ）</>;
+	// The Lab owns the scenario clock, so changing visual style does not
+	// reissue the request or extend its original expiry.
+	const [now, setNow] = useState(clock);
+	const deadlines = (f.value ?? [])
+		.filter((request) => request.state === "pending")
+		.map((request) => request.expiresAt)
+		.join(",");
+	useEffect(() => {
+		let timer: number | undefined;
+		function refresh() {
+			window.clearTimeout(timer);
+			const actual = clock();
+			setNow(actual);
+			const next = deadlines
+				.split(",")
+				.map((expiry) => Date.parse(expiry))
+				.filter((expiry) => expiry > actual)
+				.reduce((a, b) => Math.min(a, b), Number.POSITIVE_INFINITY);
+			if (Number.isFinite(next))
+				timer = window.setTimeout(
+					refresh,
+					Math.min(2147483647, Math.ceil(next - actual)),
+				);
+		}
+		refresh();
+		window.addEventListener("pageshow", refresh);
+		document.addEventListener("visibilitychange", refresh);
+		return () => {
+			window.clearTimeout(timer);
+			window.removeEventListener("pageshow", refresh);
+			document.removeEventListener("visibilitychange", refresh);
+		};
+	}, [clock, deadlines]);
+
+	if (!hasCurrentApprovalFact(s) || !f.value)
+		return <>承認 {statusOf(f) || "不明"}</>;
+	const waiting = pending(s, now);
+	if (!waiting) return <>承認状況 不明</>;
+	if (f.value.length > 1) return <>承認待ち {waiting.length}件（閲覧のみ）</>;
 	if (!r) return <>承認待ち 0件</>;
 	const saved =
 		decision?.revision === r.revision && decision.id === r.id
@@ -45,8 +79,7 @@ export function Approval({
 			? "決定済み・" + execution
 			: r.state === "superseded"
 				? "変更済み"
-				: r.state === "expired" ||
-						Date.parse(r.expiresAt) <= Date.parse(s.generatedAt)
+				: r.state === "expired" || Date.parse(r.expiresAt) <= now
 					? "期限切れ"
 					: null;
 	const high = r.risk === "high";
@@ -59,6 +92,7 @@ export function Approval({
 				type="button"
 				onClick={() => {
 					verify(false);
+					setNow(clock());
 					modal.current?.showModal();
 				}}
 			>
@@ -99,6 +133,9 @@ export function Approval({
 								type="button"
 								disabled={verified}
 								onClick={() => {
+									const at = clock();
+									setNow(at);
+									if (!admitMockDecision(s, r, "承認", true, at)) return;
 									verify(true);
 									requestAnimationFrame(() =>
 										modal.current
@@ -111,20 +148,23 @@ export function Approval({
 							</button>
 						)}
 						<div className="choices">
-							{["承認", "却下", "保留", "修正依頼"].map((choice) => (
+							{mockChoices.map((choice) => (
 								<button
 									type="button"
 									key={choice}
 									disabled={locked}
 									onClick={() => {
-										if (!locked && !blocked)
-											record({
-												id: r.id,
-												revision: r.revision,
-												choice,
-												time: s.generatedAt,
-												actor: "デモ担当",
-											});
+										const at = clock();
+										setNow(at);
+										if (saved) return;
+										const admitted = admitMockDecision(
+											s,
+											r,
+											choice,
+											verified,
+											at,
+										);
+										if (admitted) record(admitted);
 									}}
 								>
 									{choice}

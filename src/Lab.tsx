@@ -1,6 +1,11 @@
 import { type ComponentType, type ReactNode, useState } from "react";
-import { Approval, type Decision } from "./Approval.tsx";
-import type { Snapshot } from "./domain.ts";
+import { Approval } from "./Approval.tsx";
+import {
+	type Decision,
+	makeMockClock,
+	rememberMockDecision,
+	type Snapshot,
+} from "./domain.ts";
 import { fixture, type Scenario, scenarios } from "./fixtures.ts";
 import { Inspector } from "./Inspector.tsx";
 import { Kiosk } from "./Kiosk.tsx";
@@ -48,11 +53,20 @@ function load() {
 	return loadPreferences(styles);
 }
 
+function scenarioClock(mode: Scenario) {
+	return makeMockClock(Date.parse(fixture(mode).generatedAt), Date.now, () =>
+		performance.now(),
+	);
+}
+
 export function Lab() {
 	const [preferences, save] = useState<Preferences>(load);
 	const [style, change] = useState(preferences.style);
-	const [mode, set] = useState<Scenario>("normal");
-	const [decision, record] = useState<Decision>();
+	const [{ mode, decision, clock }, setSession] = useState<{
+		mode: Scenario;
+		decision?: Decision;
+		clock: () => number;
+	}>(() => ({ mode: "normal", clock: scenarioClock("normal") }));
 	const View = views.get(style) ?? Inspector;
 	const params = new URLSearchParams(location.search);
 	if (params.get("kiosk") === "1") {
@@ -86,8 +100,8 @@ export function Lab() {
 					aria-label="シナリオ"
 					value={mode}
 					onChange={(e) => {
-						set(e.target.value as Scenario);
-						record(undefined);
+						const mode = e.target.value as Scenario;
+						setSession({ mode, clock: scenarioClock(mode) });
 					}}
 				>
 					{Object.entries(scenarios).map(([k, v]) => (
@@ -99,7 +113,7 @@ export function Lab() {
 				<button
 					type="button"
 					disabled={!decision}
-					onClick={() => record(undefined)}
+					onClick={() => setSession((old) => ({ ...old, decision: undefined }))}
 				>
 					模擬決定をリセット
 				</button>
@@ -139,7 +153,16 @@ export function Lab() {
 							key={mode}
 							snapshot={s}
 							decision={decision}
-							record={record}
+							clock={clock}
+							record={(candidate) =>
+								setSession((old) => {
+									if (old.mode !== mode || old.clock !== clock) return old;
+									const next = rememberMockDecision(old.decision, candidate);
+									return next === old.decision
+										? old
+										: { ...old, decision: next };
+								})
+							}
 						/>
 					}
 				/>
