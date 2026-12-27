@@ -24,3 +24,6 @@ jobs:
       - run: node tests/offline.mjs
         env:
           BROWSER_CHANNEL: chrome
+      - run: node tests/approval-freshness.mjs
+        env:
+          BROWSER_CHANNEL: chrome
