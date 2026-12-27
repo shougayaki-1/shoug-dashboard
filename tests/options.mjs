@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { integratedStyles } from "./style-coverage.mjs";
 
 const server = await preview({ preview: { host: "127.0.0.1" } });
 let browser;
@@ -30,8 +31,7 @@ try {
 	await p.goto(url);
 	const style = p.getByLabel("スタイル");
 	const scenario = p.getByLabel("シナリオ");
-	await style.waitFor();
-	const names = await style.locator("option").allTextContents();
+	const names = await integratedStyles(style);
 	for (const name of names) {
 		await p.goto(url);
 		await style.selectOption(name);

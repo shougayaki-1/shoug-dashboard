@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { integratedStyles } from "./style-coverage.mjs";
 
 const browser = await chromium.launch({
 	channel: process.env.BROWSER_CHANNEL || "msedge",
@@ -24,8 +25,7 @@ try {
 		await page.goto(server.resolvedUrls.local[0]);
 		const select = page.getByLabel("シナリオ");
 		const style = page.getByLabel("スタイル");
-		await style.waitFor({ timeout: 5000 });
-		for (const name of await style.locator("option").allTextContents()) {
+		for (const name of await integratedStyles(style)) {
 			await style.selectOption(name);
 			await select.waitFor({ timeout: 5000 });
 			for (const [mode, expected] of Object.entries({

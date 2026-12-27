@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
+import { integratedStyles } from "./style-coverage.mjs";
 
 const asset = (ext) => {
 	const files = fs.readdirSync("dist/assets").filter((f) => f.endsWith(ext));
@@ -34,11 +35,7 @@ const metrics = async () =>
 	);
 try {
 	await p.goto(pathToFileURL(target).href);
-	await p.getByLabel("スタイル").waitFor({ timeout: 5000 });
-	for (const n of await p
-		.getByLabel("スタイル")
-		.locator("option")
-		.allTextContents()) {
+	for (const n of await integratedStyles(p.getByLabel("スタイル"))) {
 		await p.goto(pathToFileURL(target).href);
 		await p.getByLabel("スタイル").selectOption(n, { timeout: 3000 });
 		await p.getByLabel("シナリオ").selectOption("approval");

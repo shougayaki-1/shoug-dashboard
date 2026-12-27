@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { integratedStyles } from "./style-coverage.mjs";
 
 // Wall time is opt-in, in seconds per style. Never change the OS clock.
 const seconds = Number(process.env.SOAK_SECONDS ?? 0);
@@ -142,11 +143,7 @@ try {
 	const lab = await browser.newPage();
 	await lab.goto(base);
 	const select = lab.getByLabel("スタイル");
-	await select.waitFor({ timeout: 5000 });
-	const styles = await select.evaluate((e) =>
-		Array.from(e.options, (o) => o.value),
-	);
-	assert(styles.length > 0);
+	const styles = await integratedStyles(select);
 	await lab.close();
 	for (const style of styles) {
 		await run(browser, base, style, false);
