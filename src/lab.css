@@ -1,0 +1,81 @@
+.stage {
+	height: calc(100dvh - 60px);
+}
+.toolbar {
+	height: 60px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 0 2vw;
+	font: 15px system-ui;
+	background: #0e141c;
+	color: #d2dfec;
+}
+.toolbar b {
+	color: #8de5cf;
+}
+.toolbar span {
+	margin-right: auto;
+}
+.toolbar :is(select, button),
+.review button,
+.request {
+	border: 1px solid #ffffff38;
+	background: #202e40;
+	color: #eaf4ff;
+	border-radius: 9px;
+	padding: 0.5em 0.9em;
+	font: inherit;
+	cursor: pointer;
+}
+.toolbar button:disabled,
+.review button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.request {
+	font-size: min(1em, 1.23vw);
+	background: #ffdc98;
+	color: #30230f;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.review {
+	font: 17px / 1.5 system-ui;
+	text-align: left;
+	color: #eef5ff;
+	background: #162230;
+	max-width: 95vw;
+	width: 490px;
+	padding: 26px;
+	border: 1px solid #435366;
+	border-radius: 22px;
+	letter-spacing: normal;
+}
+.review::backdrop {
+	background: #030912cc;
+}
+.review h2 {
+	font-size: 26px;
+	margin: 12px 0;
+}
+.review dl div,
+.choices {
+	display: flex;
+	justify-content: space-between;
+	margin: 10px 0;
+}
+.review dt {
+	color: #abc5db;
+}
+.review dd {
+	margin: 0;
+}
+.review button:enabled:hover,
+.toolbar button:enabled:hover {
+	background: #335270;
+}
+:focus-visible {
+	outline: 3px solid #74dfff;
+	outline-offset: 3px;
+}
