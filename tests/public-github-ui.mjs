@@ -57,6 +57,7 @@ test("live entry uses strictly synthetic snapshot responses; no external or muta
 			const page = await context.newPage();
 			let mode = "fresh";
 			let calls = 0;
+			let releasePending = () => {};
 			await page.clock.install({ time: new Date(now) });
 			await context.route("**/*", async (route) => {
 				const req = route.request();
@@ -74,6 +75,13 @@ test("live entry uses strictly synthetic snapshot responses; no external or muta
 				assert.equal(req.headers().authorization, undefined);
 				assert.equal(req.headers().cookie, undefined);
 				calls++;
+				if (mode === "hold") {
+					await new Promise((resolve) => {
+						releasePending = resolve;
+					});
+					await route.abort().catch(() => {});
+					return;
+				}
 				if (mode === "failure") {
 					await route.fulfill({ status: 503, body: "fixture unavailable" });
 					return;
@@ -108,6 +116,7 @@ test("live entry uses strictly synthetic snapshot responses; no external or muta
 					() => calls,
 				);
 			} finally {
+				releasePending();
 				await context.close();
 			}
 		};
@@ -203,6 +212,21 @@ test("live entry uses strictly synthetic snapshot responses; no external or muta
 						assert.equal(calls(), 3);
 					},
 				);
+			},
+		);
+		await t.test(
+			"client elapsed TTL hides previous values even while an online poll has no response",
+			async () => {
+				await withPage({ width: 1280, height: 720 }, async (page, setMode) => {
+					await page.goto(`${origin}/live.html`);
+					await panel(page, "issues").getByText("取得済み").waitFor();
+					setMode("hold");
+					await page.clock.fastForward(20 * 60_000 + 1_000);
+					await panel(page, "issues").getByText("情報が古い").waitFor();
+					assert.equal((await value(page, "issues").innerText()).trim(), "—");
+					assert.match(await value(page, "prs").innerText(), /—/);
+					assert.match(await value(page, "ci").innerText(), /—/);
+				});
 			},
 		);
 		await t.test(
