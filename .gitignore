@@ -5,3 +5,4 @@ dist/
 captures/
 *.pem
 *.key
+dist-live/
