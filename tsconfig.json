@@ -18,6 +18,7 @@
 		"tests",
 		"vite.config.ts",
 		"server",
-		"vite.live.config.ts"
+		"vite.live.config.ts",
+		"vite.local.config.ts"
 	]
 }
