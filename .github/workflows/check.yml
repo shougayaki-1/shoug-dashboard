@@ -31,3 +31,7 @@ jobs:
         run: npm run build:live && node tests/public-github-live.mjs && node tests/public-github-ui.mjs
         env:
           BROWSER_CHANNEL: chrome
+      - name: Mac Ollama local synthetic checks
+        run: npm run build:local && node tests/local-telemetry-live.mjs
+        env:
+          BROWSER_CHANNEL: chrome
