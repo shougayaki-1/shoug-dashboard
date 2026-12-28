@@ -272,10 +272,10 @@ export function LocalTelemetryPanel() {
 				</Metric>
 				<Metric
 					id="local-installed"
-					title="導入済みモデル数"
+					title="モデル一覧件数"
 					status={installed.status}
 					fact={snapshot?.installedModels}
-					detail="モデル名・詳細は表示しない"
+					detail="API一覧上の件数 · 物理ファイル数ではない"
 				>
 					{installed.value ? installed.value.count : "—"}
 				</Metric>
