@@ -193,6 +193,8 @@ try {
 	const external = [];
 	const seen = [];
 	let browserResponse = null;
+	let hold = false;
+	let releasePending = () => {};
 	await context.route("**/*", async (route) => {
 		const r = route.request();
 		const url = new URL(r.url());
@@ -209,6 +211,13 @@ try {
 		}
 		if (url.pathname === localTelemetrySnapshotPath) {
 			seen.push({ method: r.method(), url, headers: await r.allHeaders() });
+			if (hold) {
+				await new Promise((resolve) => {
+					releasePending = resolve;
+				});
+				await route.abort().catch(() => {});
+				return;
+			}
 			if (browserResponse) return route.fulfill(browserResponse);
 		}
 		return route.continue();
@@ -322,6 +331,36 @@ try {
 	await context.setOffline(false);
 	await page.reload();
 	await show("local-mac", "取得済み", "Mac観測あり");
+	// Show a currently fresh BFF receipt, then jump the client clock past 60s
+	// without delivering the next poll. TTL must hide all facts independently
+	// of network timeout or a subsequent server response.
+	await page.clock.install({ time: new Date() });
+	await page.reload();
+	await show("local-mac", "取得済み", "Mac観測あり");
+	hold = true;
+	try {
+		await page.clock.fastForward(61_000);
+		for (const id of [
+			"local-mac",
+			"local-cpu",
+			"local-memory",
+			"local-storage",
+			"local-ollama",
+			"local-running",
+			"local-installed",
+		])
+			await show(id, "情報が古い", "—");
+		assert.equal(await page.evaluate(() => navigator.onLine), true);
+		await page
+			.locator(".local-transport-status")
+			.getByText("期限切れまたは端末時刻不一致", { exact: true })
+			.waitFor();
+		// Advance the next poll timeout: the expired receipt must stay hidden.
+		await page.clock.fastForward(6_000);
+		await show("local-mac", "取得できない", "—");
+	} finally {
+		releasePending();
+	}
 	assert.equal(external.length, 0, "no browser-to-Ollama or external network");
 	assert(seen.length >= 4);
 	for (const { method, url, headers } of seen) {
