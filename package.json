@@ -6,9 +6,13 @@
 		"dev": "vite",
 		"build": "vite build",
 		"typecheck": "tsc --noEmit",
-		"lint": "biome check src tests",
+		"lint": "biome check src tests server vite.live.config.ts vite.local.config.ts",
 		"test": "node --test tests/*.test.ts",
-		"ui": "node tests/ui.mjs"
+		"ui": "node tests/ui.mjs",
+		"build:live": "vite build --config vite.live.config.ts",
+		"live": "node server/live.ts",
+		"build:local": "vite build --config vite.local.config.ts",
+		"local": "node server/local.ts"
 	},
 	"dependencies": {
 		"react": "^19.3.1",

@@ -7,8 +7,18 @@
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"jsx": "react-jsx",
-		"types": ["node", "vite/client"],
+		"types": [
+			"node",
+			"vite/client"
+		],
 		"skipLibCheck": true
 	},
-	"include": ["src", "tests", "vite.config.ts"]
+	"include": [
+		"src",
+		"tests",
+		"vite.config.ts",
+		"server",
+		"vite.live.config.ts",
+		"vite.local.config.ts"
+	]
 }

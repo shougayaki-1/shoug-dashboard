@@ -5,3 +5,5 @@ dist/
 captures/
 *.pem
 *.key
+dist-live/
+dist-local/

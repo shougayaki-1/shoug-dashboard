@@ -39,3 +39,17 @@ Lab でスタイルとシナリオを選び「常時表示」を開く。戻る�
 - `npm run build` 後の `node tests/device.mjs` で設定の入力・保存、同一端末の応答、非デモ応答の拒否、再試行、切断・復帰を確認できる。実回線、実機、遠隔管理や実サービス連携は対象外。
 
 [距離・表示項目の設定、合成工程と統合候補の受入条件](docs/display-acceptance.md)
+
+
+## Public GitHub read-only local trial (Phase 03, provisional)
+The owner authorized only the fixed public repository shougayaki-1/shoug-dashboard. The original synthetic Lab remains separate. The Microsoft-inspired working view is not formal selection; physical #10 remains open.
+
+- Run npm run build:live to generate the separate dist-live output, then npm run live (Node 24). Open http://127.0.0.1:4174/live.html on the same computer. Do not port-forward or expose this unauthenticated local server.
+- The first snapshot request performs anonymous GitHub GETs only (Issues, Pull Requests, latest observed main push workflow). One singleton process polls at most every 15 minutes with a 30-request rolling per-hour process cap, including pagination / errors; restart resets the in-memory cap, so do not restart to bypass it. No token or provider writes. The CI row is a run observation, not proof of current main HEAD or business health.
+- All unconfigured facts remain unknown, separate from synthetic demos. No personal weather/calendar/tasks/approvals, auth, other repo, local telemetry, cloud resources or deployment. Stop with Ctrl-C; no persistent data/credentials. Network refusal or partial page coverage yields explicit unavailable/error rather than false zero.
+- npm run build and offline Lab distribution remain unchanged. Synthetic tests use an in-memory fixture and isolated loopback only; real upstream smoke is a separate bounded observed run.
+
+## Local Mac/Ollama read-only pilot (Phase 04)
+This separate pilot is currently a local candidate stacked on unmerged Draft #36; it does not merge or replace Phase 03. Run npm run build:local and npm run local using Node 24, then open http://127.0.0.1:4175/local.html on the same Mac. Do not port-forward or expose this unauthenticated loopback process. Stop with Ctrl-C; no persistent job.
+
+Only numeric Mac observations (load average, total/free memory, root filesystem capacity/free) and aggregate counts of model-list entries and loaded models via the fixed local Ollama API (not a physical file count) are admitted. Load average is not CPU utilization; free memory is not available memory or pressure; loaded models are not evidence of inference. No model names, paths, host/user identity, raw provider payload or credentials are exposed. Unsupported / stale / failed observations withhold values; no false zero. The public GitHub view and synthetic Lab remain separate and unchanged. Windows, GPU, NAS, rendering, remote access, cloud, operational logs and model control are out of scope. Synthetic test fixtures never access the real host or Ollama.

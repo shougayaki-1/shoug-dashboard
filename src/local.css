@@ -1,0 +1,95 @@
+.local-grid {
+	grid-template-areas: "life development media" "infra infra infra";
+}
+.local-panel-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.local-panel-header h2 {
+	margin-bottom: 0;
+}
+.local-transport-status {
+	font-size: 0.95rem;
+	color: #e8eaed;
+}
+.local-metrics {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	margin-top: 12px;
+}
+.local-metric {
+	min-width: 0;
+	padding: 10px;
+	background: #16181b;
+	border: 1px solid #43464a;
+	border-radius: 4px;
+}
+.local-metric h3 {
+	font-size: 0.94rem;
+}
+.local-metric-value {
+	font-size: clamp(1.35rem, 2.2vw, 2.1rem);
+	font-weight: 700;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 9px;
+	margin: 8px 0;
+}
+.local-total {
+	font-size: 0.86rem;
+	font-weight: 400;
+	color: #d0d4d8;
+}
+.local-fact-status,
+.local-fact-detail,
+.local-fact-time,
+.local-other {
+	font-size: 0.84rem;
+	overflow-wrap: anywhere;
+}
+.local-fact-status {
+	color: #f3d591;
+}
+.local-fact-status.fact-current {
+	color: #c2dff6;
+}
+.local-fact-status.fact-unsupported,
+.local-fact-detail,
+.local-fact-time,
+.local-other {
+	color: #bdc1c7;
+}
+.local-fact-time {
+	margin-top: 4px;
+}
+.local-other {
+	margin-top: 8px;
+}
+@media (max-width: 860px) {
+	.local-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas: "infra infra" "life development" "media media";
+	}
+	.local-metrics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 560px) {
+	.local-grid {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "infra" "life" "development" "media";
+	}
+}
+@media (max-width: 340px) {
+	.local-metrics {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
