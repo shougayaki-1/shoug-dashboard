@@ -71,17 +71,44 @@ test("model count parser emits no identifiers and rejects malformed/oversized li
 	assert.equal(
 		parseModelCount({
 			models: [
-				{ name: "secret", digest: "secret", details: { prompt: "secret" } },
+				{
+					name: "secret",
+					model: "secret",
+					digest: "secret",
+					details: { prompt: "secret" },
+				},
 			],
 		}),
 		1,
 	);
 	assert.equal(parseModelCount({ models: [] }), 0);
+	assert.equal(
+		parseModelCount({
+			models: [
+				{ name: "namespace/a:tag", model: "namespace/a:tag", digest: "same" },
+				{ name: "namespace/b:tag", model: "namespace/b:tag", digest: "same" },
+			],
+		}),
+		2,
+	);
 	for (const v of [
 		null,
 		{},
 		{ models: [null] },
 		{ models: ["secret"] },
+		{ models: [{}] },
+		{ models: [{ name: "only-name" }] },
+		{ models: [{ model: "only-model" }] },
+		{ models: [{ name: "", model: "" }] },
+		{ models: [{ name: "a b", model: "a b" }] },
+		{ models: [{ name: "a".repeat(513), model: "a".repeat(513) }] },
+		{ models: [{ name: "a", model: "b" }] },
+		{
+			models: [
+				{ name: "a", model: "a" },
+				{ name: "a", model: "a" },
+			],
+		},
 		{ models: Array(1025).fill({}) },
 	])
 		assert.throws(() => parseModelCount(v));
@@ -247,7 +274,7 @@ test("fixed direct loopback request, no credential, redirect or unbounded body",
 							: Buffer.from(
 									mode === "malformed"
 										? "not json"
-										: '{"models":[{"name":"private"}]}',
+										: '{"models":[{"name":"private","model":"private"}]}',
 								),
 					);
 					res.emit("end");

@@ -142,6 +142,23 @@ export function parseModelCount(body: unknown): number {
 	) {
 		throw Error("Invalid local response");
 	}
+	// Both documented local endpoints return name and model as the same
+	// identifier. Reject absent, conflicting, malformed, or duplicate rows
+	// rather than presenting an invented count. These IDs remain transient.
+	const seen = new Set<string>();
+	for (const entry of body.models) {
+		const name: unknown = entry.name;
+		if (
+			typeof name !== "string" ||
+			name.length === 0 ||
+			name.length > 512 ||
+			/\s|\p{Cc}/u.test(name) ||
+			entry.model !== name ||
+			seen.has(name)
+		)
+			throw Error("Invalid local response");
+		seen.add(name);
+	}
 	// Count only: no model names, IDs, configuration, or other response fields
 	// leave the parser. The endpoint determines whether these entries are installed or running.
 	return body.models.length;
